@@ -5,23 +5,26 @@
     "train_labels": true,
     "test_labels": true,
     "data_yaml": true,
-    "yolov5_dir": true,
-    "yolov5_data_yaml": true
+    "data_path": true,
+    "train.py": true,
+    "test.py": true,
+    "predict.py": true,
+    "requirements.txt": true
   },
   "label_validation": {
-    "total_checked": 40,
-    "valid": 40,
+    "total_checked": 4742,
+    "valid": 4742,
     "issues": []
   },
   "statistics": {
     "file_counts": {
-      "train_images": 3750,
-      "test_images": 593,
-      "train_labels": 3736,
+      "train_images": 4151,
+      "test_images": 591,
+      "train_labels": 4151,
       "test_labels": 591
     },
-    "train_ratio": 86.34584388671426,
-    "test_ratio": 13.654156113285747
+    "train_ratio": 87.536904259806,
+    "test_ratio": 12.46309574019401
   },
   "issues": []
 }

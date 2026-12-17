@@ -24,7 +24,7 @@ def predict_on_test():
         save_conf=True,
         project='runs/detect',
         name='predict',
-        device='cpu'
+        device='0'
     )
     
     print("\n预测完成!")

@@ -20,10 +20,11 @@ python train.py
 ```
 
 训练参数说明：
-- `epochs=100`: 训练轮数
+- `epochs=50`: 训练轮数（原脚本为 100；为控制训练时间调整为 50，报告中说明）
 - `imgsz=640`: 图像大小
 - `batch=16`: 批次大小
-- `device='cpu'`: 使用CPU训练（如有GPU可改为 '0'）
+- `device='0'`: 使用第一块 GPU 训练（本机为 RTX 4060；如无 GPU 可改回 `'cpu'`）
+- `workers=4`: Windows 下的 DataLoader 线程数
 
 训练完成后，模型保存在 `runs/detect/num1to6/weights/best.pt`
 

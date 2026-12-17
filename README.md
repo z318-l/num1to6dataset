@@ -103,6 +103,26 @@ python predict.py
 
 详细说明请参考 [TRAINING_GUIDE.md](TRAINING_GUIDE.md)
 
+## 本次训练与测试结果（2023116076）
+
+- 运行环境：Windows 11、Python 3.10.14、PyTorch 2.2.2+cu121、ultralytics 8.3.202、NVIDIA RTX 4060 Laptop 8 GB。
+- 数据集校验：`validate_dataset.py` 通过；训练/测试图片 4151/591，标签检查 4742/4742 有效，0 个问题。
+- 训练：YOLOv8n（预训练 `yolov8n.pt`），50 epochs，imgsz=640，batch=16，device=0（GPU），workers=4；结果在 `runs/detect/num1to6/`。
+- 测试指标（`test.py`）：Precision=0.8410，Recall=0.8412，mAP50=0.8087，mAP50-95=0.4453。
+- 预测结果：`runs/detect/predict/` 共 591 张带检测框图片、591 个预测标签 txt。
+- 调整说明：原 `train.py` 为 100 epochs、CPU；本次在 RTX 4060 上将 epochs 调整为 50、device 改为 `'0'`、workers 设为 4，其余参数（batch=16、imgsz=640、YOLOv8n 预训练）保持不变。
+- 数据质量备注：原始数据集的 train:test 为 87.5%:12.5%（README 描述为 8:2），且测试图片与训练图片存在重复；本次未重新划分，测试指标应结合该问题理解。
+
+![训练曲线](runs/detect/num1to6/results.png)
+
+![混淆矩阵](runs/detect/num1to6/confusion_matrix.png)
+
+![PR 曲线](runs/detect/num1to6/PR_curve.png)
+
+![预测示例](runs/detect/predict/photo_20250716_154130_007.jpg)
+
+本次训练过程、验证与测试截图保存在 `report-pics/`，详细过程见作业过程报告。
+
 ## 上传结果到GitHub
 
 ### 提交测试结果

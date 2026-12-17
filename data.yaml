@@ -1,5 +1,5 @@
-# dataset path
-path: /home/x2528/PycharmProjects/YOLOv5/dataset
+# dataset path (local Windows path; change this if the repo is moved)
+path: C:/Users/31817/Documents/dusgroup/num1to6dataset
 train: images/train
 val: images/test
 
@@ -14,5 +14,4 @@ names:
   3: huoxiang4
   4: huoxiang5
   5: huoxiang6
-
 

@@ -1,8 +1,9 @@
 import os
 import json
+from pathlib import Path
 
-# 数据集根目录
-dataset_root = 'd:/桌面/num1to6dataset'
+# 数据集根目录（使用脚本所在目录，避免旧版硬编码路径）
+dataset_root = str(Path(__file__).resolve().parent)
 
 # 检查数据集结构
 def validate_dataset():
@@ -41,7 +42,10 @@ def validate_dataset():
     file_counts = {}
     for name, path in directories.items():
         if os.path.exists(path):
-            files = [f for f in os.listdir(path) if f.endswith(('.jpg', '.txt'))]
+            if name.endswith('_images'):
+                files = [f for f in os.listdir(path) if f.lower().endswith(('.jpg', '.jpeg', '.png'))]
+            else:
+                files = [f for f in os.listdir(path) if f.lower().endswith('.txt') and f.lower() != 'classes.txt']
             file_counts[name] = len(files)
             print(f'{name}: {len(files)}')
         else:
@@ -63,9 +67,9 @@ def validate_dataset():
     
     for split, label_dir in label_directories.items():
         if os.path.exists(label_dir):
-            label_files = [f for f in os.listdir(label_dir) if f.endswith('.txt')]
+            label_files = [f for f in os.listdir(label_dir) if f.lower().endswith('.txt') and f.lower() != 'classes.txt']
             
-            for label_file in label_files[:20]:  # 检查前20个标签文件
+            for label_file in label_files:  # 全量检查标签文件
                 total_labels += 1
                 label_path = os.path.join(label_dir, label_file)
                 
@@ -112,6 +116,7 @@ def validate_dataset():
     data_yaml_path = os.path.join(dataset_root, 'data.yaml')
     if os.path.exists(data_yaml_path):
         try:
+            import yaml
             with open(data_yaml_path, 'r', encoding='utf-8') as f:
                 yaml_content = f.read()
             
@@ -119,6 +124,19 @@ def validate_dataset():
             print('配置内容:')
             print(yaml_content)
             results['dataset_structure']['data_yaml'] = True
+            data_cfg = yaml.safe_load(yaml_content) or {}
+            data_path = data_cfg.get('path')
+            if data_path:
+                resolved_path = data_path if os.path.isabs(data_path) else os.path.join(dataset_root, data_path)
+                if os.path.isdir(resolved_path):
+                    results['dataset_structure']['data_path'] = True
+                    for split_name in ('train', 'val'):
+                        split_value = data_cfg.get(split_name)
+                        if split_value and not os.path.isdir(os.path.join(resolved_path, split_value)):
+                            results['issues'].append(f'data.yaml 的 {split_name} 路径不存在: {split_value}')
+                else:
+                    results['dataset_structure']['data_path'] = False
+                    results['issues'].append(f'data.yaml 的 path 不存在: {resolved_path}')
         except Exception as e:
             print(f'读取data.yaml错误: {str(e)}')
             results['issues'].append(f'读取data.yaml错误: {str(e)}')
@@ -145,34 +163,22 @@ def validate_dataset():
         results['statistics']['train_ratio'] = train_ratio
         results['statistics']['test_ratio'] = test_ratio
     
-    # 检查YOLOv5配置
-    print('\n6. 检查YOLOv5配置...')
-    
-    yolov5_dir = os.path.join(dataset_root, 'yolov5')
-    if os.path.exists(yolov5_dir):
-        print('YOLOv5目录存在')
-        results['dataset_structure']['yolov5_dir'] = True
-        
-        # 检查yolov5/data.yaml
-        yolov5_data_yaml = os.path.join(yolov5_dir, 'data.yaml')
-        if os.path.exists(yolov5_data_yaml):
-            print('YOLOv5 data.yaml 存在')
-            results['dataset_structure']['yolov5_data_yaml'] = True
-        else:
-            print('YOLOv5 data.yaml 不存在')
-            results['issues'].append('YOLOv5 data.yaml 不存在')
-            results['dataset_structure']['yolov5_data_yaml'] = False
-    else:
-        print('YOLOv5目录不存在')
-        results['issues'].append('YOLOv5目录不存在')
-        results['dataset_structure']['yolov5_dir'] = False
+    # 检查当前训练流程所需脚本
+    print('\n6. 检查训练脚本与依赖配置...')
+    required_files = ['train.py', 'test.py', 'predict.py', 'requirements.txt']
+    for filename in required_files:
+        exists = os.path.exists(os.path.join(dataset_root, filename))
+        results['dataset_structure'][filename] = exists
+        print(f'{filename}: {exists}')
+        if not exists:
+            results['issues'].append(f'{filename} 不存在')
     
     # 生成最终报告
     print('\n=== 数据集验证报告 ===')
     
     print('\n1. 目录结构:')
     for name, exists in results['dataset_structure'].items():
-        status = '✓' if exists else '✗'
+        status = '[OK]' if exists else '[FAIL]'
         print(f'{status} {name}: {exists}')
     
     print('\n2. 文件统计:')
@@ -194,16 +200,16 @@ def validate_dataset():
         for issue in results['issues']:
             print(f'- {issue}')
     else:
-        print('✓ 未发现其他问题')
+        print('[OK] 未发现其他问题')
     
     # 生成总结
     print('\n=== 验证总结 ===')
     
     if not results['issues'] and len(results['label_validation']['issues']) == 0:
-        print('✓ 数据集验证通过!')
+        print('[OK] 数据集验证通过!')
         print('数据集结构完整，标签格式正确，可以开始训练。')
     else:
-        print('✗ 数据集验证发现问题')
+        print('[FAIL] 数据集验证发现问题')
         print('请解决上述问题后再开始训练。')
     
     return results

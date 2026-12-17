@@ -13,9 +13,14 @@ runs/detect/*/weights/*.pt
 
 # 临时文件
 *.log
+*.cache
 *.swp
 *.swo
 *~
+
+# 自动下载的预训练权重
+yolov8n.pt
+yolo11n.pt
 
 # IDE
 .vscode/

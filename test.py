@@ -12,8 +12,10 @@ def test_model():
         data=data_yaml,
         imgsz=640,
         batch=16,
-        device='cpu',
-        split='val'
+        device='0',
+        split='val',
+        project='runs/detect',
+        name='val'
     )
     
     print("\n测试结果:")
@@ -23,7 +25,7 @@ def test_model():
     print(f"召回率 (Recall): {results.box.mr:.4f}")
     
     print("\n测试完成!")
-    print(f"结果保存在: runs/detect/num1to6/")
+    print(f"结果保存在: runs/detect/val/")
     
     return results
 

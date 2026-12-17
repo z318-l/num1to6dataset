@@ -10,11 +10,13 @@ def train_model():
     
     results = model.train(
         data=data_yaml,
-        epochs=100,
+        epochs=50,       # 原脚本为 100；为控制训练时间调整为 50，报告中说明
         imgsz=640,
         batch=16,
         name='num1to6',
-        device='cpu'
+        project='runs/detect',
+        device='0',      # 本机 RTX 4060；原脚本为 'cpu'
+        workers=4        # Windows 下减少 DataLoader 线程，避免内存压力
     )
     
     print("训练完成!")
